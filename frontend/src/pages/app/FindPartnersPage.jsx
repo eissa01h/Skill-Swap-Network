@@ -121,9 +121,9 @@ export function FindPartnersPage() {
     if (!partner || !sentRequests) return;
     const req = sentRequests.find(r => {
       const idMatch = (r.recipient?.id && r.recipient.id === partner.id) ||
-                      (r.partner?.id && r.partner.id === partner.id);
+        (r.partner?.id && r.partner.id === partner.id);
       const nameMatch = (r.recipient?.name && r.recipient.name.toLowerCase() === partner.name.toLowerCase()) ||
-                        (r.partner?.name && r.partner.name.toLowerCase() === partner.name.toLowerCase());
+        (r.partner?.name && r.partner.name.toLowerCase() === partner.name.toLowerCase());
       return (idMatch || nameMatch) && r.status === 'PENDING';
     });
 
@@ -144,9 +144,9 @@ export function FindPartnersPage() {
     if (!partner || !sentRequests || sentRequests.length === 0) return null;
     const matching = sentRequests.filter(r => {
       const idMatch = (r.recipient?.id && r.recipient.id === partner.id) ||
-                      (r.partner?.id && r.partner.id === partner.id);
+        (r.partner?.id && r.partner.id === partner.id);
       const nameMatch = (r.recipient?.name && r.recipient.name.toLowerCase() === partner.name.toLowerCase()) ||
-                        (r.partner?.name && r.partner.name.toLowerCase() === partner.name.toLowerCase());
+        (r.partner?.name && r.partner.name.toLowerCase() === partner.name.toLowerCase());
       return idMatch || nameMatch;
     });
     if (matching.length === 0) return null;
@@ -215,19 +215,23 @@ export function FindPartnersPage() {
             return (
               <Card key={p.id} hoverable style={{ gap: 'var(--space-4)' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 'var(--space-3)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+                  <Link
+                    to={`/user/${encodeURIComponent(p.id)}`}
+                    title={`View ${p.name}'s profile`}
+                    style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', textDecoration: 'none', color: 'inherit' }}
+                  >
                     <img
                       src={p.avatar}
                       alt={p.name}
-                      style={{ width: '56px', height: '56px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--border-subtle)' }}
+                      style={{ width: '56px', height: '56px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--border-subtle)', transition: 'transform var(--transition-fast)' }}
                     />
                     <div>
-                      <h3 style={{ fontSize: 'var(--font-size-md)', fontWeight: 700 }}>{p.name}</h3>
+                      <h3 style={{ fontSize: 'var(--font-size-md)', fontWeight: 700, color: 'var(--color-primary-700)' }}>{p.name}</h3>
                       <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)' }}>
                         📍 {p.location} • ⭐ {p.rating} ({p.reviewsCount} reviews)
                       </p>
                     </div>
-                  </div>
+                  </Link>
 
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
                     {isFriend && (

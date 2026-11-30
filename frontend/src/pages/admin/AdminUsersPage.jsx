@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { AdminLayout } from '../../layouts/AdminLayout';
 import { Card } from '../../components/ui/Card/Card';
 import { Button } from '../../components/ui/Button/Button';
@@ -94,7 +95,13 @@ export function AdminUsersPage() {
                 {filteredUsers.map(u => (
                   <tr key={u.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                     <td style={{ padding: 'var(--space-4) var(--space-3)' }}>
-                      <strong style={{ display: 'block', color: 'var(--text-primary)' }}>{u.name}</strong>
+                      <Link
+                        to={`/user/${encodeURIComponent(u.id)}`}
+                        title={`View ${u.name}'s profile`}
+                        style={{ display: 'block', fontWeight: 700, color: 'var(--color-primary-700)', textDecoration: 'none' }}
+                      >
+                        {u.name}
+                      </Link>
                       <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)' }}>{u.email}</span>
                     </td>
                     <td style={{ padding: 'var(--space-4) var(--space-3)' }}>⭐ {u.rating}</td>
@@ -104,29 +111,34 @@ export function AdminUsersPage() {
                       <StatusBadge status={u.status} />
                     </td>
                     <td style={{ padding: 'var(--space-4) var(--space-3)', textAlign: 'right' }}>
-                      {u.status === 'ACTIVE' ? (
-                        <Button
-                          variant="danger"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedUser(u);
-                            setActionType('BLOCK');
-                          }}
-                        >
-                          Block Account
-                        </Button>
-                      ) : (
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedUser(u);
-                            setActionType('UNBLOCK');
-                          }}
-                        >
-                          Unblock
-                        </Button>
-                      )}
+                      <div style={{ display: 'inline-flex', gap: 'var(--space-2)', alignItems: 'center' }}>
+                        <Link to={`/user/${encodeURIComponent(u.id)}`}>
+                          <Button variant="outline" size="sm">View Profile</Button>
+                        </Link>
+                        {u.status === 'ACTIVE' ? (
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            onClick={() => {
+                              setSelectedUser(u);
+                              setActionType('BLOCK');
+                            }}
+                          >
+                            Block Account
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                              setSelectedUser(u);
+                              setActionType('UNBLOCK');
+                            }}
+                          >
+                            Unblock
+                          </Button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

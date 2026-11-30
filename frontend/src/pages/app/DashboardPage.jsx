@@ -249,13 +249,25 @@ export function DashboardPage() {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-                      <img
-                        src={req.sender.avatar}
-                        alt={req.sender.name}
-                        style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover' }}
-                      />
+                      <Link
+                        to={`/user/${encodeURIComponent(req.sender?.id || req.sender?.name || '')}`}
+                        title={`View ${req.sender.name}'s profile`}
+                        style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', textDecoration: 'none', color: 'inherit' }}
+                      >
+                        <img
+                          src={req.sender.avatar}
+                          alt={req.sender.name}
+                          style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--border-subtle)' }}
+                        />
+                      </Link>
                       <div>
-                        <strong style={{ fontSize: 'var(--font-size-sm)', display: 'block' }}>{req.sender.name}</strong>
+                        <Link
+                          to={`/user/${encodeURIComponent(req.sender?.id || req.sender?.name || '')}`}
+                          title={`View ${req.sender.name}'s profile`}
+                          style={{ textDecoration: 'none', color: 'var(--color-primary-700)' }}
+                        >
+                          <strong style={{ fontSize: 'var(--font-size-sm)', display: 'block' }}>{req.sender.name}</strong>
+                        </Link>
                         <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-secondary)' }}>
                           Offers: <strong>{req.theyOffer}</strong> ⇄ Wants: <strong>{req.theyWant}</strong>
                         </p>

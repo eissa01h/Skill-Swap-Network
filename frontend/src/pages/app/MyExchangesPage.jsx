@@ -65,13 +65,27 @@ export function MyExchangesPage() {
               <Card key={exc.id}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 'var(--space-4)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
-                    <img
-                      src={exc.partner?.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80'}
-                      alt={exc.partner?.name || 'Partner'}
-                      style={{ width: '56px', height: '56px', borderRadius: '50%', objectFit: 'cover' }}
-                    />
+                    <Link
+                      to={`/user/${encodeURIComponent(exc.partner?.id || exc.partner?.name || '')}`}
+                      title={`View ${exc.partner?.name || 'Partner'}'s profile`}
+                      style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}
+                    >
+                      <img
+                        src={exc.partner?.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80'}
+                        alt={exc.partner?.name || 'Partner'}
+                        style={{ width: '56px', height: '56px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--border-subtle)' }}
+                      />
+                    </Link>
                     <div>
-                      <h3 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 700 }}>Exchange with {exc.partner?.name}</h3>
+                      <h3 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 700 }}>
+                        Exchange with{' '}
+                        <Link
+                          to={`/user/${encodeURIComponent(exc.partner?.id || exc.partner?.name || '')}`}
+                          style={{ color: 'var(--color-primary-700)', textDecoration: 'none' }}
+                        >
+                          {exc.partner?.name}
+                        </Link>
+                      </h3>
                       <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--text-muted)' }}>
                         You teach: <strong>{exc.skillYouTeach}</strong> ⇄ You learn: <strong>{exc.skillYouLearn}</strong>
                       </p>
@@ -97,6 +111,11 @@ export function MyExchangesPage() {
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-3)', marginTop: 'var(--space-4)', flexWrap: 'wrap' }}>
+                  <Link
+                    to={`/user/${encodeURIComponent(exc.partner?.id || exc.partner?.name || '')}`}
+                  >
+                    <Button variant="outline" size="sm">👤 View Profile</Button>
+                  </Link>
                   <Link
                     to={`/app/messages?partnerId=${encodeURIComponent(exc.partner?.id || '')}&partnerName=${encodeURIComponent(exc.partner?.name || 'Partner')}&avatar=${encodeURIComponent(exc.partner?.avatar || '')}`}
                   >

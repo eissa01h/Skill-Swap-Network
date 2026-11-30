@@ -128,19 +128,23 @@ export function ExchangeRequestsPage() {
             {incoming.map(req => (
               <Card key={req.id}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+                  <Link
+                    to={`/user/${encodeURIComponent(req.sender?.id || req.sender?.name || '')}`}
+                    title={`View ${req.sender.name}'s profile`}
+                    style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', textDecoration: 'none', color: 'inherit' }}
+                  >
                     <img
                       src={req.sender.avatar}
                       alt={req.sender.name}
-                      style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover' }}
+                      style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--border-subtle)' }}
                     />
                     <div>
-                      <h4 style={{ fontSize: 'var(--font-size-md)', fontWeight: 700 }}>{req.sender.name}</h4>
+                      <h4 style={{ fontSize: 'var(--font-size-md)', fontWeight: 700, color: 'var(--color-primary-700)' }}>{req.sender.name}</h4>
                       <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)' }}>
                         {req.sender.location} • Received {req.date}
                       </p>
                     </div>
-                  </div>
+                  </Link>
                   <StatusBadge status={req.status} />
                 </div>
 
@@ -196,17 +200,21 @@ export function ExchangeRequestsPage() {
             {outgoing.map(req => (
               <Card key={req.id}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+                  <Link
+                    to={`/user/${encodeURIComponent(req.recipient?.id || req.recipient?.name || '')}`}
+                    title={`View ${req.recipient.name}'s profile`}
+                    style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', textDecoration: 'none', color: 'inherit' }}
+                  >
                     <img
                       src={req.recipient.avatar}
                       alt={req.recipient.name}
-                      style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover' }}
+                      style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--border-subtle)' }}
                     />
                     <div>
-                      <h4 style={{ fontSize: 'var(--font-size-md)', fontWeight: 700 }}>{req.recipient.name}</h4>
+                      <h4 style={{ fontSize: 'var(--font-size-md)', fontWeight: 700, color: 'var(--color-primary-700)' }}>{req.recipient.name}</h4>
                       <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)' }}>Sent {req.date}</p>
                     </div>
-                  </div>
+                  </Link>
                   <StatusBadge status={req.status} />
                 </div>
 
@@ -280,6 +288,13 @@ export function ExchangeRequestsPage() {
                 <Button variant="danger" size="sm" onClick={() => handleCancel(selectedDetail.id)}>
                   Cancel Request
                 </Button>
+              )}
+              {(selectedDetail.recipient?.id || selectedDetail.sender?.id || selectedDetail.partner?.id || selectedDetail.recipient?.name || selectedDetail.sender?.name) && (
+                <Link
+                  to={`/user/${encodeURIComponent(selectedDetail.recipient?.id || selectedDetail.sender?.id || selectedDetail.partner?.id || selectedDetail.recipient?.name || selectedDetail.sender?.name)}`}
+                >
+                  <Button variant="outline" size="sm">👤 View Profile</Button>
+                </Link>
               )}
               {selectedDetail.status === 'ACCEPTED' && (
                 <Link

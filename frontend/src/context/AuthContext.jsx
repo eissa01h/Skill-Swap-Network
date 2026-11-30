@@ -156,23 +156,7 @@ export function AuthProvider({ children }) {
     try {
       const res = await authService.register(userData);
       if (res) {
-        const cleanEmail = (res.email || userData.email).trim().toLowerCase();
-        const role = determineUserRole(cleanEmail);
-        const normalizedUser = {
-          id: res.userId || res.id || `usr_${Date.now()}`,
-          userId: res.userId || res.id,
-          name: res.fullName || res.name || userData.fullName,
-          fullName: res.fullName || res.name || userData.fullName,
-          email: cleanEmail,
-          role: role,
-          avatar: res.avatarUrl || res.avatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80',
-          title: isAdminEmail(cleanEmail) ? 'Platform Administrator' : 'Skill Swap Member',
-          location: userData.location || 'Remote',
-          bio: userData.bio || 'Enthusiastic learner and teacher.',
-          stats: { swapsCompleted: 0, hoursTaught: 0, rating: 5.0, reviewsCount: 0 },
-        };
-        setUser(normalizedUser);
-        return { success: true, user: normalizedUser };
+        return { success: true, user: res };
       }
       return { success: false, error: 'Registration failed' };
     } finally {

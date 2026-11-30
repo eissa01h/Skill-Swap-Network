@@ -300,21 +300,28 @@ export function MessagesPage() {
             <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
               {/* Thread Header */}
               <div style={{ padding: 'var(--space-3) var(--space-6)', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'var(--color-slate-50)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+                <Link
+                  to={`/user/${encodeURIComponent(activeConv.partner?.id || activeConv.partner?.name || '')}`}
+                  title={`View ${activeConv.partner.name}'s profile`}
+                  style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', textDecoration: 'none', color: 'inherit' }}
+                >
                   <img
                     src={activeConv.partner.avatar}
                     alt={activeConv.partner.name}
-                    style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover' }}
+                    style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--border-subtle)' }}
                   />
                   <div>
-                    <h4 style={{ fontSize: 'var(--font-size-sm)', fontWeight: 700 }}>{activeConv.partner.name}</h4>
+                    <h4 style={{ fontSize: 'var(--font-size-sm)', fontWeight: 700, color: 'var(--color-primary-700)' }}>{activeConv.partner.name}</h4>
                     <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-accent-600)', fontWeight: 500 }}>
                       ● {activeConv.partner.status}
                     </span>
                   </div>
-                </div>
+                </Link>
 
                 <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+                  <Link to={`/user/${encodeURIComponent(activeConv.partner?.id || activeConv.partner?.name || '')}`}>
+                    <Button variant="outline" size="sm">👤 View Profile</Button>
+                  </Link>
                   <Link to="/app/schedule">
                     <Button variant="outline" size="sm">📅 View Schedule</Button>
                   </Link>

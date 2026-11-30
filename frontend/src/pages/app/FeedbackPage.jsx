@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { AppLayout } from '../../layouts/AppLayout';
 import { Card } from '../../components/ui/Card/Card';
 import { Button } from '../../components/ui/Button/Button';
@@ -135,17 +136,23 @@ export function FeedbackPage() {
             return (
               <Card key={rev.id}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBottom: 'var(--space-3)' }}>
-                  <img
-                    src={displayAvatar}
-                    alt={displayName}
-                    style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover' }}
-                  />
-                  <div style={{ flex: 1 }}>
-                    <h4 style={{ fontSize: 'var(--font-size-sm)', fontWeight: 700 }}>{displayName}</h4>
-                    <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-primary-600)', fontWeight: 600 }}>
-                      Skill: {rev.skillTaught}
+                  <Link
+                    to={isCurrentUser ? '/app/profile' : `/user/${encodeURIComponent(rev.authorId || rev.authorName || '')}`}
+                    title={isCurrentUser ? 'View your profile' : `View ${displayName}'s profile`}
+                    style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flex: 1, textDecoration: 'none', color: 'inherit' }}
+                  >
+                    <img
+                      src={displayAvatar}
+                      alt={displayName}
+                      style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--border-subtle)' }}
+                    />
+                    <div style={{ flex: 1 }}>
+                      <h4 style={{ fontSize: 'var(--font-size-sm)', fontWeight: 700, color: 'var(--color-primary-700)' }}>{displayName}</h4>
+                      <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-primary-600)', fontWeight: 600 }}>
+                        Skill: {rev.skillTaught}
+                      </div>
                     </div>
-                  </div>
+                  </Link>
                   <div style={{ fontSize: 'var(--font-size-md)', fontWeight: 700, color: '#f59e0b' }}>
                     ⭐ {rev.rating}.0
                   </div>

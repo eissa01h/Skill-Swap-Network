@@ -17,7 +17,10 @@ export const authService = {
 
     if (USE_MOCK_API) {
       const res = await mockAuth.register({ fullName, email: cleanEmail, password, location, bio });
-      persistSession({ ...res, token: res.token || `token_${Date.now()}` });
+      // Do not persist an active login session on registration; user must sign in explicitly
+      localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+      localStorage.removeItem(STORAGE_KEYS.USER_DATA);
+      localStorage.removeItem('ssn_user');
       return res;
     }
 
@@ -26,7 +29,6 @@ export const authService = {
       email: cleanEmail,
       password,
     });
-    persistSession(res);
     return res;
   },
 

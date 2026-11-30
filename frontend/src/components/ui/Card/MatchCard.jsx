@@ -21,7 +21,11 @@ export function MatchCard({
   return (
     <div className={`ui-card ui-card-hover match-card ${className}`}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+        <Link
+          to={`/user/${encodeURIComponent(user.id)}`}
+          title={`View ${user.name}'s profile`}
+          style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', textDecoration: 'none', color: 'inherit' }}
+        >
           <img
             src={user.avatar}
             alt={user.name}
@@ -30,15 +34,17 @@ export function MatchCard({
               height: '52px',
               borderRadius: 'var(--radius-full)',
               objectFit: 'cover',
+              border: '2px solid var(--border-subtle)',
+              transition: 'transform var(--transition-fast)',
             }}
           />
           <div>
-            <h4 style={{ fontSize: 'var(--font-size-md)', fontWeight: 600 }}>{user.name}</h4>
+            <h4 style={{ fontSize: 'var(--font-size-md)', fontWeight: 600, color: 'var(--color-primary-700)' }}>{user.name}</h4>
             <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)' }}>
               {user.location} • ⭐ {user.rating} ({user.reviewsCount} reviews)
             </p>
           </div>
-        </div>
+        </Link>
         <span className="match-score-badge">
           ✨ {matchScore}% Reciprocal Match
         </span>

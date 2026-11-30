@@ -395,23 +395,60 @@ export const matchService = {
   },
 
   async getPublicProfile(userId) {
+    const cleanId = decodeURIComponent(String(userId || '')).trim();
+    const lowerId = cleanId.toLowerCase();
+
+    const currentUser = getStored(STORAGE_KEYS.USER, MOCK_CURRENT_USER);
+    if (
+      currentUser &&
+      (currentUser.id === cleanId ||
+        currentUser.email?.toLowerCase() === lowerId ||
+        currentUser.fullName?.toLowerCase() === lowerId ||
+        currentUser.name?.toLowerCase() === lowerId)
+    ) {
+      const teaching = getStored(STORAGE_KEYS.TEACHING_SKILLS, MOCK_TEACHING_SKILLS);
+      const learning = getStored(STORAGE_KEYS.LEARNING_INTERESTS, MOCK_LEARNING_INTERESTS);
+      return {
+        id: currentUser.id,
+        name: currentUser.fullName || currentUser.name || 'Member',
+        fullName: currentUser.fullName || currentUser.name || 'Member',
+        avatar: currentUser.avatarUrl || currentUser.avatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80',
+        avatarUrl: currentUser.avatarUrl || currentUser.avatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80',
+        title: currentUser.title || 'Community Member',
+        location: currentUser.location || 'Remote',
+        bio: currentUser.bio || '',
+        rating: currentUser.averageRating || 4.95,
+        reviewsCount: currentUser.totalReviews || 24,
+        teachingSkills: teaching,
+        learningGoals: learning,
+      };
+    }
+
     const all = await this.searchPartners({});
-    const found = all.find(p => p.id === userId);
+    const found = all.find(
+      (p) => p.id === cleanId || p.name?.toLowerCase() === lowerId
+    );
     if (found) {
       return {
         ...found,
         avatar: found.avatar || found.avatarUrl,
         teachingSkills: [
-          { name: found.teaches, level: 'ADVANCED', description: 'Experienced practitioner.' }
+          { name: found.teaches, level: 'ADVANCED', description: 'Experienced practitioner.' },
         ],
         learningGoals: [
-          { name: found.wants, targetLevel: 'INTERMEDIATE' }
+          { name: found.wants, targetLevel: 'INTERMEDIATE' },
         ],
       };
     }
 
     const accounts = getStored(STORAGE_KEYS.ACCOUNTS, []);
-    const account = accounts.find(a => a.id === userId || a.email === userId);
+    const account = accounts.find(
+      (a) =>
+        a.id === cleanId ||
+        a.email?.toLowerCase() === lowerId ||
+        a.fullName?.toLowerCase() === lowerId ||
+        a.name?.toLowerCase() === lowerId
+    );
     if (account) {
       return {
         id: account.id,
@@ -429,8 +466,119 @@ export const matchService = {
       };
     }
 
+    // Check matches, requests, active exchanges, messages, reviews, lessons, and admin directory
+    const matches = getStored(STORAGE_KEYS.MATCHES, MOCK_MATCHES);
+    const matchedEntry = matches.find(
+      (m) => m.user?.id === cleanId || m.user?.name?.toLowerCase() === lowerId
+    );
+    if (matchedEntry?.user) {
+      return {
+        ...matchedEntry.user,
+        bio: matchedEntry.bio || matchedEntry.user.bio || 'Active member on Skill Swap Network.',
+        teachingSkills: [{ name: matchedEntry.teachesYou, level: 'ADVANCED' }],
+        learningGoals: [{ name: matchedEntry.wantsFromYou, targetLevel: 'INTERMEDIATE' }],
+        mutualMatch: true,
+      };
+    }
+
+    const incoming = getStored(STORAGE_KEYS.REQUESTS_INCOMING, MOCK_EXCHANGE_REQUESTS.incoming);
+    const outgoing = getStored(STORAGE_KEYS.REQUESTS_OUTGOING, MOCK_EXCHANGE_REQUESTS.outgoing);
+    for (const req of [...incoming, ...outgoing]) {
+      const person = req.sender || req.recipient || req.partner;
+      if (person && (person.id === cleanId || person.name?.toLowerCase() === lowerId)) {
+        return {
+          id: person.id || cleanId,
+          name: person.name || 'Community Member',
+          avatar: person.avatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80',
+          title: 'Skill Exchange Member',
+          location: person.location || 'Remote',
+          rating: person.rating || 4.9,
+          reviewsCount: 12,
+          bio: req.message || 'Active member exchanging skills on Skill Swap Network.',
+          teachingSkills: [{ name: req.theyOffer || req.youWant || 'Skill Sharing', level: 'ADVANCED' }],
+          learningGoals: [{ name: req.theyWant || req.youOffer || 'New Skills', targetLevel: 'INTERMEDIATE' }],
+        };
+      }
+    }
+
+    const exchanges = getStored(STORAGE_KEYS.EXCHANGES, MOCK_ACTIVE_EXCHANGES);
+    const exchangeMatch = exchanges.find(
+      (e) => e.partner?.id === cleanId || e.partner?.name?.toLowerCase() === lowerId
+    );
+    if (exchangeMatch?.partner) {
+      return {
+        id: exchangeMatch.partner.id || cleanId,
+        name: exchangeMatch.partner.name,
+        avatar: exchangeMatch.partner.avatar,
+        title: 'Active Swap Partner',
+        location: 'Remote',
+        rating: 4.9,
+        reviewsCount: 16,
+        bio: exchangeMatch.notes || 'Active swap partner on Skill Swap Network.',
+        teachingSkills: [{ name: exchangeMatch.skillYouLearn || 'Skill Sharing', level: 'ADVANCED' }],
+        learningGoals: [{ name: exchangeMatch.skillYouTeach || 'New Skills', targetLevel: 'INTERMEDIATE' }],
+      };
+    }
+
+    const conversations = getStored(STORAGE_KEYS.MESSAGES, MOCK_MESSAGES);
+    const convMatch = conversations.find(
+      (c) => c.partner?.id === cleanId || c.partner?.name?.toLowerCase() === lowerId
+    );
+    if (convMatch?.partner) {
+      return {
+        id: convMatch.partner.id || cleanId,
+        name: convMatch.partner.name,
+        avatar: convMatch.partner.avatar,
+        title: 'Community Member',
+        location: 'Remote',
+        rating: 4.9,
+        reviewsCount: 14,
+        bio: 'Active member participating in peer discussions and skill swaps.',
+        teachingSkills: [{ name: 'Peer Mentoring', level: 'ADVANCED' }],
+        learningGoals: [{ name: 'Cross-Disciplinary Skills', targetLevel: 'INTERMEDIATE' }],
+      };
+    }
+
+    const reviews = getStored(STORAGE_KEYS.REVIEWS, MOCK_REVIEWS);
+    const revMatch = reviews.find(
+      (r) => r.authorId === cleanId || r.authorName?.toLowerCase() === lowerId
+    );
+    if (revMatch) {
+      return {
+        id: revMatch.authorId || cleanId,
+        name: revMatch.authorName || 'Community Member',
+        avatar: revMatch.authorAvatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80',
+        title: 'Verified Peer Reviewer',
+        location: 'Remote',
+        rating: revMatch.rating || 5.0,
+        reviewsCount: 10,
+        bio: 'Verified Skill Swap Network member who has completed peer learning sessions.',
+        teachingSkills: [{ name: revMatch.skillTaught || 'Skill Sharing', level: 'ADVANCED' }],
+        learningGoals: [{ name: 'Continuous Learning', targetLevel: 'INTERMEDIATE' }],
+      };
+    }
+
+    const adminUsers = getStored(STORAGE_KEYS.ADMIN_USERS, MOCK_ADMIN_USERS);
+    const adminMatch = adminUsers.find(
+      (u) => u.id === cleanId || u.name?.toLowerCase() === lowerId
+    );
+    if (adminMatch) {
+      return {
+        id: adminMatch.id,
+        name: adminMatch.name,
+        avatar: adminMatch.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
+        title: adminMatch.status === 'BLOCKED' ? 'Account Restricted' : 'Community Member',
+        location: 'Remote',
+        rating: adminMatch.rating || 4.8,
+        reviewsCount: adminMatch.swapsCount || 5,
+        bio: `Member since ${adminMatch.joinedDate || '2026'} with ${adminMatch.skillsCount || 2} listed skills.`,
+        teachingSkills: [{ name: 'Community Skills', level: 'ADVANCED' }],
+        learningGoals: [{ name: 'Peer Learning', targetLevel: 'INTERMEDIATE' }],
+      };
+    }
+
     return {
-      id: userId,
+      id: cleanId || userId,
       name: 'Community Member',
       avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80',
       title: 'Active Skill Exchanger',

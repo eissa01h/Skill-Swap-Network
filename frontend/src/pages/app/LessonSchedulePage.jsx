@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { AppLayout } from '../../layouts/AppLayout';
 import { Card } from '../../components/ui/Card/Card';
 import { Button } from '../../components/ui/Button/Button';
@@ -96,11 +97,17 @@ export function LessonSchedulePage() {
             <Card key={item.id}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-4)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
-                  <img
-                    src={item.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80'}
-                    alt={item.partnerName}
-                    style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover' }}
-                  />
+                  <Link
+                    to={`/user/${encodeURIComponent(item.partnerId || item.partnerName || '')}`}
+                    title={`View ${item.partnerName}'s profile`}
+                    style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}
+                  >
+                    <img
+                      src={item.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80'}
+                      alt={item.partnerName}
+                      style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--border-subtle)' }}
+                    />
+                  </Link>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
                       <h4 style={{ fontSize: 'var(--font-size-md)', fontWeight: 700 }}>{item.topic}</h4>
@@ -109,12 +116,22 @@ export function LessonSchedulePage() {
                       </span>
                     </div>
                     <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)', marginTop: '2px' }}>
-                      Partner: <strong>{item.partnerName}</strong> • {item.dateTime}
+                      Partner:{' '}
+                      <Link
+                        to={`/user/${encodeURIComponent(item.partnerId || item.partnerName || '')}`}
+                        style={{ color: 'var(--color-primary-700)', fontWeight: 700, textDecoration: 'none' }}
+                      >
+                        {item.partnerName}
+                      </Link>{' '}
+                      • {item.dateTime}
                     </p>
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+                  <Link to={`/user/${encodeURIComponent(item.partnerId || item.partnerName || '')}`}>
+                    <Button variant="outline" size="sm">👤 View Profile</Button>
+                  </Link>
                   <StatusBadge status={item.status} />
                 </div>
               </div>
