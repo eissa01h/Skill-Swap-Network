@@ -10,6 +10,8 @@
 [![Security](https://img.shields.io/badge/Security-BCrypt%20%7C%20JWT%20%7C%20RBAC-red.svg)]()
 
 > A modern, full-stack peer-to-peer knowledge and skill-sharing web application developed for the Software Engineering project.
+>
+> **Status:** This project is **not currently deployed** to a live public URL (previous Vercel/cloud hosting has been taken offline). Follow the [Quick Start (Local Development)](#-quick-start-local-development) steps below to run it locally.
 
 ---
 
@@ -23,7 +25,7 @@
 - **Production Authentication (Supabase / Spring Boot):** Real email and password registration and login with session persistence. Every new registrant is a **Member** by default.
 - **Exclusive Administrator Governance:** Platform administration and moderation portals are strictly protected for the designated administrator (`eissa.ej05@gmail.com`), enforced by double-layer UI route guards and backend security rules.
 - **Comprehensive Security:** BCrypt password hashing, stateless JWT with blacklist logout, sliding-window rate limiting on login/registration, and strict public profile data stripping.
-- **100% Free-Tier Cloud Deployment:** Zero paid APIs or subscriptions (Cloudflare Pages + Render + Supabase).
+- **Instant Local Preview:** Runs locally out of the box with `npm run dev` using built-in local persistence, with optional Spring Boot + PostgreSQL backend support.
 
 ---
 
@@ -75,7 +77,7 @@ flowchart TD
 | **Backend** | Java 17+, Spring Boot 3.3.5, Spring Web, Spring Security, Data JPA | Layered REST API handling business logic and access control. |
 | **Database** | PostgreSQL 15, Supabase, Flyway Migrations | Relational persistence with ACID transactions and integrity constraints. |
 | **Security** | BCrypt, JJWT (0.12.6), Sliding-Window Rate Limiter | Secure salted password hashing, signed tokens, clickjacking protection. |
-| **DevOps & Hosting** | Cloudflare Pages, Render (Docker), GitHub Actions | 100% free-tier cloud deployment with zero ongoing operational costs. |
+| **DevOps & Hosting** | Local Vite / Spring Boot (`render.yaml` & Docker configs included) | Runs locally; optional cloud deployment configurations are included for reference. |
 
 ---
 
@@ -149,13 +151,15 @@ Backend runs on `http://localhost:8080/api/v1`. API documentation is available a
 
 ---
 
-## ☁️ Production Deployment Architecture (Free Tier)
+## ☁️ Deployment Status & Reference Architecture
 
-| Service | Provider | Configuration | Cost |
+> **Note:** The hosted web app is **no longer deployed**. The table below documents the reference free-tier architecture if you choose to self-host it later.
+
+| Service | Provider | Configuration | Status |
 | :--- | :--- | :--- | :---: |
-| **Frontend SPA** | Cloudflare Pages | Connect GitHub $\rightarrow$ `npm run build` $\rightarrow$ Output `dist` | **$0.00** |
-| **Backend API** | Render Web Service | Connect GitHub $\rightarrow$ Docker build (`backend/Dockerfile`) | **$0.00** |
-| **PostgreSQL DB** | Supabase Free Tier | Managed PostgreSQL with connection pooling & SSL | **$0.00** |
+| **Frontend SPA** | Local Vite / Static Host | `cd frontend && npm run build` $\rightarrow$ Output `dist` | **Local Only** |
+| **Backend API** | Local Spring Boot / Render | `backend/Dockerfile` & `render.yaml` included for reference | **Optional / Local** |
+| **PostgreSQL DB** | Local PostgreSQL / Supabase | Managed or local PostgreSQL with Flyway migrations | **Optional / Local** |
 
 ---
 
