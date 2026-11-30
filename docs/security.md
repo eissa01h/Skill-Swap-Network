@@ -28,7 +28,7 @@ This document formalizes the complete defensive architecture implemented across 
 
 ### 2.3 Role Enforcement & Exclusive Administrator Allocation
 - **Default Role:** Every newly registered user is assigned the `'ROLE_USER'` ("member") role by default.
-- **Exclusive Administrator:** In accordance with platform governance requirements, the administrative role (`'ROLE_ADMIN'`) is exclusively restricted to the designated platform owner email `eissa.ej05@gmailcom` (and `eissa.ej05@gmail.com`).
+- **Exclusive Administrator:** In accordance with platform governance requirements, the administrative role (`'ROLE_ADMIN'`) is exclusively restricted to the designated platform owner email `eissa.ej05@gmail.com`.
 - **Escalation Prevention:** The registration endpoint and request DTO (`RegisterRequest`) deliberately omit any role assignment capabilities. Any attempts by external users to request administrative status are ignored.
 - **Double-Layer Backend Protection:** All `/api/v1/admin/**` endpoints are protected both by Spring Security's `@PreAuthorize("hasRole('ADMIN')")` URL and method guards, AND by explicit email verification (`AuthService.isAdminEmail(principal.getEmail())`). Any unauthorized access attempt results in immediate `HTTP 403 Forbidden` rejection.
 - **Supabase Authentication:** Supabase Auth is integrated into the client and API layers for secure email/password credential management, session persistence, and token synchronization.

@@ -80,9 +80,9 @@ public class ExchangeAccessControlTest {
         maliciousThirdParty = new User("attacker@example.com", "hash", "ROLE_USER");
         maliciousThirdParty.setId(UUID.randomUUID());
 
-        Skill skillA = new Skill("Python", "Programming");
+        Skill skillA = new Skill("Python", "python", "Programming");
         skillA.setId(UUID.randomUUID());
-        Skill skillB = new Skill("Spanish", "Languages");
+        Skill skillB = new Skill("Spanish", "spanish", "Languages");
         skillB.setId(UUID.randomUUID());
 
         pendingRequest = new ExchangeRequest(sender, recipient, skillA, skillB, "Let's swap", "Sundays");
@@ -156,7 +156,7 @@ public class ExchangeAccessControlTest {
     void testFeedbackBlockedBeforeCompletion() {
         SubmitFeedbackRequest req = new SubmitFeedbackRequest();
         req.setExchangeId(activeExchange.getId());
-        req.setRating(5);
+        req.setRating((short) 5);
         req.setComment("Great sessions!");
 
         when(exchangeRepository.findById(activeExchange.getId())).thenReturn(Optional.of(activeExchange));
@@ -173,7 +173,7 @@ public class ExchangeAccessControlTest {
 
         SubmitFeedbackRequest req = new SubmitFeedbackRequest();
         req.setExchangeId(activeExchange.getId());
-        req.setRating(5);
+        req.setRating((short) 5);
         req.setComment("Excellent swap partner!");
 
         when(exchangeRepository.findById(activeExchange.getId())).thenReturn(Optional.of(activeExchange));

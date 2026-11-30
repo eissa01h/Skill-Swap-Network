@@ -40,7 +40,8 @@ public class AdminService {
         }
 
         User reportedUser = userRepository.findById(request.getReportedUserId())
-                .orElseThrow(() -> new ResourceNotFoundException("Reported user not found with id: " + request.getReportedUserId()));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Reported user not found with id: " + request.getReportedUserId()));
 
         Report report = new Report(
                 reporter,
@@ -49,8 +50,7 @@ public class AdminService {
                 request.getTargetId(),
                 request.getCategory(),
                 request.getDescription().trim(),
-                request.getEvidenceText()
-        );
+                request.getEvidenceText());
 
         report = reportRepository.save(report);
         return mapToReportDto(report);
@@ -76,8 +76,10 @@ public class AdminService {
     }
 
     private void verifyAdminUser(User admin) {
-        if (admin == null || !AuthService.isAdminEmail(admin.getEmail()) || !"ROLE_ADMIN".equalsIgnoreCase(admin.getRole())) {
-            throw new ForbiddenException("Access denied: Action requires designated platform administrator authority (eissa.ej05@gmailcom).");
+        if (admin == null || !AuthService.isAdminEmail(admin.getEmail())
+                || !"ROLE_ADMIN".equalsIgnoreCase(admin.getRole())) {
+            throw new ForbiddenException("Access denied: Action requires designated platform administrator authority ("
+                    + AuthService.ADMIN_EMAIL + ").");
         }
     }
 
@@ -94,8 +96,10 @@ public class AdminService {
         report.setResolvedAt(Instant.now());
 
         // Enforce action if ACCOUNT_BLOCKED
-        if ("ACCOUNT_BLOCKED".equalsIgnoreCase(request.getAction()) || "ACCOUNT_BANNED".equalsIgnoreCase(request.getAction())) {
-            blockUser(admin, report.getReportedUser().getId(), "Enforced via Report #" + report.getId() + ": " + request.getNotes());
+        if ("ACCOUNT_BLOCKED".equalsIgnoreCase(request.getAction())
+                || "ACCOUNT_BANNED".equalsIgnoreCase(request.getAction())) {
+            blockUser(admin, report.getReportedUser().getId(),
+                    "Enforced via Report #" + report.getId() + ": " + request.getNotes());
         }
 
         report = reportRepository.save(report);
@@ -107,8 +111,7 @@ public class AdminService {
                 "REPORT",
                 report.getId(),
                 "Action taken: " + request.getAction() + ". Notes: " + request.getNotes(),
-                "127.0.0.1"
-        );
+                "127.0.0.1");
         moderationAuditLogRepository.save(audit);
 
         return mapToReportDto(report);
@@ -133,8 +136,7 @@ public class AdminService {
                 "USER",
                 target.getId(),
                 reason != null ? reason : "Account suspended by administrator for policy violation",
-                "127.0.0.1"
-        );
+                "127.0.0.1");
         moderationAuditLogRepository.save(audit);
     }
 
@@ -153,8 +155,7 @@ public class AdminService {
                 "USER",
                 target.getId(),
                 reason != null ? reason : "Account reinstated by administrator",
-                "127.0.0.1"
-        );
+                "127.0.0.1");
         moderationAuditLogRepository.save(audit);
     }
 
@@ -222,4 +223,3 @@ public class AdminService {
         return dto;
     }
 }
-

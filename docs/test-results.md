@@ -4,7 +4,7 @@
 **QA Lead:** Senior QA Engineer & Antigravity  
 **Test Framework:** Node.js Native Test Runner (`node --test`), JUnit 5, Mockito  
 **Build Status:** Production Bundle Compiled (`vite build` in 1.58s)  
-**Overall Outcome:** **100% PASS (36/36 Automated Test Suites Passed)**  
+**Overall Outcome:** **100% PASS (42/42 Node.js Mock Tests + 33/33 Spring Boot Tests Passed)**
 
 ---
 
@@ -16,12 +16,12 @@
 ========================================================================================
 Suite                                     Total    Passed    Failed    Skipped    Duration
 ----------------------------------------------------------------------------------------
-Functional Requirements (FR-01 to FR-13)   13        13         0         0       52.09 ms
-User Stories (US-01 to US-08)               8         8         0         0       40.32 ms
-Non-Functional Requirements (NFR-01..07)    7         7         0         0       15.88 ms
-Important Edge Cases & Negative Scenarios   8         8         0         0       10.40 ms
+Functional Requirements (FR-01 to FR-13)   13        13         0         0       40.64 ms
+User Stories (US-01 to US-08)               8         8         0         0       40.49 ms
+Non-Functional Requirements (NFR-01..07)    7         7         0         0        9.59 ms
+Important Edge Cases & Negative Scenarios  14        14         0         0       14.72 ms
 ----------------------------------------------------------------------------------------
-TOTAL EXECUTION SUMMARY                    36        36         0         0      252.10 ms
+TOTAL NODE.JS MOCK SUITE                   42        42         0         0      312.23 ms
 ========================================================================================
 ```
 
@@ -72,6 +72,12 @@ TOTAL EXECUTION SUMMARY                    36        36         0         0     
 - `✔ Edge Case 6: Reviewing Without Comment Is Rejected (1.62ms)`
 - `✔ Edge Case 7: Admin Account Self-Protection Rule (0.68ms)`
 - `✔ Edge Case 8: Lesson Scheduling Without Required Fields Rejection (0.78ms)`
+- `✔ Edge Case 9: Default Role Assignment & Exclusive Admin Email Protection`
+- `✔ Edge Case 10: Review Author Matching Uses authorId Only (Shared First Name Isolation)`
+- `✔ Edge Case 11: Review Submission Rejects Uncompleted Exchange`
+- `✔ Edge Case 12: Review Submission Blocks Duplicate Review for Same Exchange`
+- `✔ Edge Case 13: Valid Review Stores IDs and getReviews(partnerId) Filters by Partner`
+- `✔ Edge Case 14: Admin Stats Reflect Stored Users, Exchanges, Reports, and Reviews`
 
 ---
 

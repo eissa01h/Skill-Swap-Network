@@ -23,13 +23,12 @@ import java.util.Optional;
 @Service
 public class AuthService {
 
-    public static final String ADMIN_EMAIL = "eissa.ej05@gmailcom";
-    public static final String ADMIN_EMAIL_ALT = "eissa.ej05@gmail.com";
+    public static final String ADMIN_EMAIL = "eissa.ej05@gmail.com";
 
     public static boolean isAdminEmail(String email) {
         if (email == null) return false;
         String clean = email.trim().toLowerCase();
-        return clean.equals(ADMIN_EMAIL) || clean.equals(ADMIN_EMAIL_ALT);
+        return clean.equals(ADMIN_EMAIL);
     }
 
     @Autowired
@@ -57,7 +56,7 @@ public class AuthService {
         // Hash password with BCrypt
         String hashedPassword = passwordEncoder.encode(request.getPassword());
 
-        // Role assignment: Every new user is a 'member' by default; only eissa.ej05@gmailcom gets ROLE_ADMIN
+        // Role assignment: Every new user is a 'member' by default; only ADMIN_EMAIL gets ROLE_ADMIN
         String role = isAdminEmail(email) ? "ROLE_ADMIN" : "ROLE_USER";
 
         User user = new User(email, hashedPassword, role);
@@ -86,7 +85,7 @@ public class AuthService {
             throw new UnauthorizedException("Invalid email or password");
         }
 
-        // Strict role enforcement: Only eissa.ej05@gmailcom can ever have ROLE_ADMIN
+        // Strict role enforcement: Only ADMIN_EMAIL can ever have ROLE_ADMIN
         boolean isDesignatedAdmin = isAdminEmail(email);
         if (isDesignatedAdmin && !"ROLE_ADMIN".equalsIgnoreCase(user.getRole())) {
             user.setRole("ROLE_ADMIN");

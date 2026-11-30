@@ -56,7 +56,7 @@ public class RoleBasedAuthorizationTest {
     @BeforeEach
     void setUp() {
         standardUser = new User("user@example.com", "hashed_pass", "ROLE_USER");
-        adminUser = new User("admin@example.com", "hashed_pass", "ROLE_ADMIN");
+        adminUser = new User(AuthService.ADMIN_EMAIL, "hashed_pass", "ROLE_ADMIN");
     }
 
     @Test

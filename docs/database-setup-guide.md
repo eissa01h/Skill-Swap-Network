@@ -47,7 +47,7 @@ Skill Swap Network relies on an ACID-compliant PostgreSQL relational database wi
 
 ### Step 3: Run Initial DDL Migration
 1. Open the Supabase **SQL Editor**.
-2. Open [`backend/src/main/resources/db/migration/V1__initial_schema.sql`](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/backend/src/main/resources/db/migration/V1__initial_schema.sql).
+2. Open [`backend/src/main/resources/db/migration/V1__initial_schema.sql`](../backend/src/main/resources/db/migration/V1__initial_schema.sql).
 3. Copy the entire file content and execute it in the SQL Editor.
 4. Verify all 14 tables and initial skills are populated.
 

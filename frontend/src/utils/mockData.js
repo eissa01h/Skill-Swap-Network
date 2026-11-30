@@ -307,6 +307,9 @@ export const MOCK_MESSAGES = [
 export const MOCK_REVIEWS = [
   {
     id: 'rev_01',
+    authorId: 'usr_elena',
+    partnerId: 'usr_001',
+    exchangeId: 'exc_mock_01',
     authorName: 'Elena Rostova',
     authorAvatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200&auto=format&fit=crop&q=80',
     skillTaught: 'Python & Data Structures',
@@ -316,6 +319,9 @@ export const MOCK_REVIEWS = [
   },
   {
     id: 'rev_02',
+    authorId: 'usr_tariq',
+    partnerId: 'usr_001',
+    exchangeId: 'exc_mock_02',
     authorName: 'Tariq Mansour',
     authorAvatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&auto=format&fit=crop&q=80',
     skillTaught: 'React Architecture',
@@ -325,6 +331,9 @@ export const MOCK_REVIEWS = [
   },
   {
     id: 'rev_03',
+    authorId: 'usr_maya',
+    partnerId: 'usr_001',
+    exchangeId: 'exc_mock_03',
     authorName: 'Maya Lin',
     authorAvatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&auto=format&fit=crop&q=80',
     skillTaught: 'Classical Piano Basics',

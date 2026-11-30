@@ -270,6 +270,9 @@ describe('Functional Requirements Testing (FR-01 to FR-13)', () => {
   });
 
   test('FR-11: Ratings and Feedback Submission - 1-5 Star Reviews', async () => {
+    // Complete exchange with Carlos Rodriguez first
+    await swapService.completeExchange('exc_01');
+
     // Submit review
     const review = await reviewService.submitReview({
       partner: 'Carlos Rodriguez',

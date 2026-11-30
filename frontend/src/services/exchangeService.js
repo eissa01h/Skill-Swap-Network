@@ -1,52 +1,35 @@
-import apiClient, { isBackendUnavailable } from './apiClient';
+import apiClient, { USE_MOCK_API } from './apiClient';
 import { swapService as mockSwap } from './mockApi';
 
 export const exchangeService = {
   async getUserExchanges() {
-    try {
-      return await apiClient.get('/exchanges');
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        return await mockSwap.getActiveExchanges();
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      return await mockSwap.getActiveExchanges();
     }
+    return await apiClient.get('/exchanges');
   },
 
   async getExchangeById(exchangeId) {
-    try {
-      return await apiClient.get(`/exchanges/${exchangeId}`);
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        const list = await mockSwap.getActiveExchanges();
-        return list.find(e => e.id === exchangeId);
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      const list = await mockSwap.getActiveExchanges();
+      return list.find((e) => e.id === exchangeId);
     }
+    return await apiClient.get(`/exchanges/${exchangeId}`);
   },
 
   async completeExchange(exchangeId) {
-    try {
-      return await apiClient.post(`/exchanges/${exchangeId}/complete`);
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        return await mockSwap.completeExchange(exchangeId);
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      return await mockSwap.completeExchange(exchangeId);
     }
+    return await apiClient.post(`/exchanges/${exchangeId}/complete`);
   },
 
   async cancelExchange(exchangeId, reason = 'Terminated by participant') {
-    try {
-      return await apiClient.post(`/exchanges/${exchangeId}/cancel`, { reason });
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        return true;
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      return true;
     }
+    return await apiClient.post(`/exchanges/${exchangeId}/cancel`, { reason });
   },
 };
 
 export default exchangeService;
-

@@ -139,6 +139,7 @@ describe('User Story Acceptance Testing (US-01 to US-08)', () => {
   });
 
   test('US-07: As a participant in a completed exchange, I want to leave a rating and review so the community knows my partner is trustworthy', async () => {
+    await swapService.completeExchange('exc_01');
     const review = await reviewService.submitReview({
       partner: 'Carlos Rodriguez',
       skill: 'Conversational Spanish',

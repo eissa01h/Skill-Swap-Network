@@ -125,15 +125,7 @@ export function FeedbackPage() {
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-6)' }}>
           {reviews.map(rev => {
-            const isCurrentUser = user && (
-              rev.isSelf ||
-              rev.authorName === user.fullName ||
-              rev.authorName === user.name ||
-              rev.authorName === user.fullName?.split(' ')[0] ||
-              rev.authorName?.toLowerCase() === user.fullName?.toLowerCase() ||
-              rev.authorName?.toLowerCase() === user.name?.toLowerCase() ||
-              (user.email && rev.authorName?.toLowerCase() === user.email.split('@')[0].toLowerCase())
-            );
+            const isCurrentUser = Boolean(user?.id && rev.authorId && rev.authorId === user.id);
             const userAvatar = user?.avatarUrl || user?.avatar;
             const displayAvatar = (isCurrentUser && userAvatar)
               ? userAvatar
@@ -180,7 +172,17 @@ export function FeedbackPage() {
       >
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
           {errorMsg && (
-            <div style={{ padding: '0.75rem', backgroundColor: '#fef2f2', color: '#b91c1c', borderRadius: 'var(--radius-md)', fontSize: 'var(--font-size-sm)' }}>
+            <div
+              role="alert"
+              style={{
+                padding: '0.75rem',
+                backgroundColor: '#fef2f2',
+                color: '#b91c1c',
+                border: '1px solid #fecaca',
+                borderRadius: 'var(--radius-md)',
+                fontSize: 'var(--font-size-sm)',
+              }}
+            >
               {errorMsg}
             </div>
           )}

@@ -45,7 +45,7 @@ public class AdminController {
     }
 
     // -------------------------------------------------------------
-    // Administration Portal (Designated Admin eissa.ej05@gmailcom Only)
+    // Administration Portal (Designated Admin Only)
     // -------------------------------------------------------------
 
     private void verifyAdminPrincipal(Authentication authentication) {
@@ -54,7 +54,7 @@ public class AdminController {
         }
         String email = authentication.getName();
         if (!AuthService.isAdminEmail(email)) {
-            throw new ForbiddenException("Access denied: Only administrator eissa.ej05@gmailcom has access to this portal.");
+            throw new ForbiddenException("Access denied: Only administrator " + AuthService.ADMIN_EMAIL + " has access to this portal.");
         }
         User user = authService.getAuthenticatedUser(email);
         if (!"ROLE_ADMIN".equalsIgnoreCase(user.getRole())) {

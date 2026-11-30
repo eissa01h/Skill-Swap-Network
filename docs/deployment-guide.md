@@ -48,7 +48,7 @@ flowchart LR
      ```
 4. **Execute Flyway Schema Migration:**
    - In Supabase, open the **SQL Editor**.
-   - Paste the contents of [`backend/src/main/resources/db/migration/V1__initial_schema.sql`](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/backend/src/main/resources/db/migration/V1__initial_schema.sql).
+   - Paste the contents of [`backend/src/main/resources/db/migration/V1__initial_schema.sql`](../backend/src/main/resources/db/migration/V1__initial_schema.sql).
    - Click **Run**. All 14 relational tables, indexes, check constraints, and initial skill categories will be created.
 
 ---
@@ -61,7 +61,7 @@ Render offers free web service hosting for Docker containers with automatic buil
 2. **Option A: Blueprint Deployment (Recommended & Automated):**
    - Click **New** $\rightarrow$ **Blueprint**.
    - Connect the repository: `https://github.com/eissa01h/Skill-Swap-Network.git`.
-   - Render automatically detects the root [`render.yaml`](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/render.yaml) specification!
+   - Render automatically detects the root [`render.yaml`](../render.yaml) specification!
    - Fill in the required environment variables:
      - `DB_URL`: `jdbc:postgresql://db.<PROJECT-REF>.supabase.co:5432/postgres?sslmode=require`
      - `DB_USERNAME`: `postgres`

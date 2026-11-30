@@ -25,10 +25,37 @@ export function RegisterPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const getPasswordStrength = (pwd) => {
+    if (!pwd) return { label: '', color: 'var(--text-muted)' };
+    if (pwd.length < 8) return { label: 'Too short (min 8 characters)', color: '#dc2626' };
+    const hasLetter = /[A-Za-z]/.test(pwd);
+    const hasNumber = /\d/.test(pwd);
+    const hasSpecialOrUpper = /[A-Z]/.test(pwd) && /[^A-Za-z0-9]/.test(pwd);
+    if (!hasLetter || !hasNumber) {
+      return { label: 'Weak (include letters and numbers)', color: '#d97706' };
+    }
+    if (pwd.length >= 10 && hasSpecialOrUpper) {
+      return { label: 'Strong', color: '#059669' };
+    }
+    return { label: 'Good', color: '#2563eb' };
+  };
+
+  const passwordStrength = getPasswordStrength(formData.password);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setSuccessMessage('');
+
+    if (formData.password.length < 8) {
+      setError('Password must be at least 8 characters long.');
+      return;
+    }
+    if (!/[A-Za-z]/.test(formData.password) || !/\d/.test(formData.password)) {
+      setError('Password must include at least one letter and one number.');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -116,16 +143,24 @@ export function RegisterPage() {
               disabled={submitting || !!successMessage}
             />
 
-            <Input
-              label="Password"
-              name="password"
-              type="password"
-              required
-              placeholder="Minimum 6 characters"
-              value={formData.password}
-              onChange={handleChange}
-              disabled={submitting || !!successMessage}
-            />
+            <div>
+              <Input
+                label="Password"
+                name="password"
+                type="password"
+                required
+                minLength={8}
+                placeholder="Minimum 8 characters (letters & numbers)"
+                value={formData.password}
+                onChange={handleChange}
+                disabled={submitting || !!successMessage}
+              />
+              {formData.password && (
+                <div style={{ fontSize: 'var(--font-size-xs)', color: passwordStrength.color, marginTop: '4px', fontWeight: 600 }}>
+                  Password strength: {passwordStrength.label}
+                </div>
+              )}
+            </div>
 
             <Textarea
               label="Short Bio & Motivation"

@@ -162,7 +162,7 @@
      - Added `flyway-core` and `flyway-database-postgresql` dependencies to `backend/pom.xml`.
      - Configured `spring.jpa.hibernate.ddl-auto=validate` and Flyway migration runner in `application.properties`.
   6. **Documentation & Verification:**
-     - Authored updated [docs/database-design.md](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/database-design.md) with full ER diagrams (Mermaid), table schemas, lifecycle matrix, performance indexing strategy, and requirements traceability matrix.
+     - Authored updated [docs/database-design.md](database-design.md) with full ER diagrams (Mermaid), table schemas, lifecycle matrix, performance indexing strategy, and requirements traceability matrix.
 
 ---
 
@@ -212,7 +212,7 @@
       - Platform metrics: Total users, active swaps, completed exchanges, and resolution rates.
   12. **Business Rules Testing & Documentation:**
       - Unit and domain rule tests: `MatchingServiceTest`, `ExchangeBusinessRulesTest`, `DuplicateSkillPreventionTest`.
-      - Comprehensive REST API specification updated in [docs/api-documentation.md](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/api-documentation.md).
+      - Comprehensive REST API specification updated in [docs/api-documentation.md](api-documentation.md).
 
 ---
 
@@ -284,7 +284,7 @@
   6. **Security Test Suites:**
      - Added 4 dedicated JUnit 5 security test suites: `RoleBasedAuthorizationTest`, `ProfilePrivacySecurityTest`, `ExchangeAccessControlTest`, and `RateLimiterSecurityTest`.
   7. **Comprehensive Documentation:**
-     - Authored [docs/security.md](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/security.md) detailing architecture, authorization matrices, privacy policies, threat mitigations, and automated test coverage.
+     - Authored [docs/security.md](security.md) detailing architecture, authorization matrices, privacy policies, threat mitigations, and automated test coverage.
 
 ---
 
@@ -310,10 +310,10 @@
      - Verified rendering and interaction across Chrome, Firefox, and Edge engines.
      - Validated responsive layouts on Desktop (1920×1080, 1280×800), Tablet (768×1024), and Mobile (375×667).
   5. **Complete QA Documentation Package:**
-     - [docs/test-cases.md](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/test-cases.md): Formal test case specifications across FR, US, NFR, and Edge scenarios.
-     - [docs/test-results.md](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/test-results.md): Detailed test execution logs, timings, defect resolutions, and compatibility matrix.
-     - [docs/requirements-traceability-matrix.md](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/requirements-traceability-matrix.md): End-to-end Requirements Traceability Matrix (RTM).
-     - [docs/qa-report.md](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/qa-report.md): Executive QA assessment and final quality sign-off.
+     - [docs/test-cases.md](test-cases.md): Formal test case specifications across FR, US, NFR, and Edge scenarios.
+     - [docs/test-results.md](test-results.md): Detailed test execution logs, timings, defect resolutions, and compatibility matrix.
+     - [docs/requirements-traceability-matrix.md](requirements-traceability-matrix.md): End-to-end Requirements Traceability Matrix (RTM).
+     - [docs/qa-report.md](qa-report.md): Executive QA assessment and final quality sign-off.
 
 ---
 
@@ -336,10 +336,10 @@
      - Master `.env.example`, `frontend/.env.example`, and `backend/.env.example` templates created with sanitized placeholders.
      - Verified `.gitignore` blocks all sensitive files (`.env`, `.env.local`, `target/`, `node_modules/`, credentials).
   4. **Complete Documentation Suite & Final Handover:**
-     - Authored [README.md](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/README.md): Project overview, tech stack, architecture diagram, deployment links, quick start, and documentation index.
-     - Authored [docs/deployment-guide.md](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/deployment-guide.md): Step-by-step public cloud deployment guide for Cloudflare Pages, Render, and Supabase.
-     - Authored [docs/database-setup-guide.md](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/database-setup-guide.md): Database setup guide for local PostgreSQL and Supabase cloud.
-     - Authored [docs/handover.md](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/handover.md): Final project handover documentation, credential management, free-tier operational limitations, and operational runbook.
+     - Authored [README.md](../README.md): Project overview, tech stack, architecture diagram, deployment links, quick start, and documentation index.
+     - Authored [docs/deployment-guide.md](deployment-guide.md): Step-by-step public cloud deployment guide for Cloudflare Pages, Render, and Supabase.
+     - Authored [docs/database-setup-guide.md](database-setup-guide.md): Database setup guide for local PostgreSQL and Supabase cloud.
+     - Authored [docs/handover.md](handover.md): Final project handover documentation, credential management, free-tier operational limitations, and operational runbook.
   5. **Git Synchronization:**
      - All Chunk 9 deliverables staged, committed, and synchronized to GitHub remote origin.
 

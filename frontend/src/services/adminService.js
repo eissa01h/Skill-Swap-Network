@@ -1,108 +1,76 @@
-import apiClient, { isBackendUnavailable } from './apiClient';
+import apiClient, { USE_MOCK_API } from './apiClient';
 import { adminService as mockAdmin } from './mockApi';
 
 export const adminService = {
   async getStats() {
-    try {
-      return await apiClient.get('/admin/stats');
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        return await mockAdmin.getStats();
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      return await mockAdmin.getStats();
     }
+    return await apiClient.get('/admin/stats');
   },
 
   async getUsers(search = '') {
-    try {
-      const query = search ? `?search=${encodeURIComponent(search)}` : '';
-      return await apiClient.get(`/admin/users${query}`);
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        return await mockAdmin.getUsers(search);
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      return await mockAdmin.getUsers(search);
     }
+    const users = await apiClient.get('/admin/users');
+    if (!search.trim()) return users;
+    const q = search.trim().toLowerCase();
+    return (users || []).filter(
+      (u) => u.name?.toLowerCase().includes(q) || u.email?.toLowerCase().includes(q)
+    );
   },
 
   async blockUser(userId, reason = 'Administrative suspension') {
-    try {
-      return await apiClient.post(`/admin/users/${userId}/block`, { reason });
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        return await mockAdmin.toggleUserBlock(userId);
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      return await mockAdmin.toggleUserBlock(userId);
     }
+    return await apiClient.post(`/admin/users/${userId}/block`, { reason });
   },
 
   async unblockUser(userId, reason = 'Administrative reinstatement') {
-    try {
-      return await apiClient.post(`/admin/users/${userId}/unblock`, { reason });
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        return await mockAdmin.toggleUserBlock(userId);
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      return await mockAdmin.toggleUserBlock(userId);
     }
+    return await apiClient.post(`/admin/users/${userId}/unblock`, { reason });
   },
 
   async toggleUserBlock(userId) {
-    try {
-      return await apiClient.post(`/admin/users/${userId}/block`, { reason: 'Status toggled by administrator' });
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        return await mockAdmin.toggleUserBlock(userId);
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      return await mockAdmin.toggleUserBlock(userId);
     }
+    return await apiClient.post(`/admin/users/${userId}/block`, { reason: 'Status toggled by administrator' });
   },
 
   async getReports(status = '') {
-    try {
-      const query = status ? `?status=${encodeURIComponent(status)}` : '';
-      return await apiClient.get(`/admin/reports${query}`);
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        const list = await mockAdmin.getReports();
-        return status ? list.filter(r => r.status === status) : list;
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      const list = await mockAdmin.getReports();
+      return status ? list.filter((r) => r.status === status) : list;
     }
+    const query = status ? `?status=${encodeURIComponent(status)}` : '';
+    return await apiClient.get(`/admin/reports${query}`);
   },
 
   async getReportById(reportId) {
-    try {
-      return await apiClient.get(`/admin/reports/${reportId}`);
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        const list = await mockAdmin.getReports();
-        return list.find(r => r.id === reportId);
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      const list = await mockAdmin.getReports();
+      return list.find((r) => r.id === reportId);
     }
+    return await apiClient.get(`/admin/reports/${reportId}`);
   },
 
   async resolveReport(reportId, action, notes = '') {
-    try {
-      return await apiClient.post(`/admin/reports/${reportId}/resolve`, { action, notes });
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        return await mockAdmin.resolveReport(reportId, action);
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      return await mockAdmin.resolveReport(reportId, action);
     }
+    return await apiClient.post(`/admin/reports/${reportId}/resolve`, { action, notes });
   },
 
   async getAuditLogs() {
-    try {
-      return await apiClient.get('/admin/audit-logs');
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        return [];
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      return [];
     }
+    return await apiClient.get('/admin/audit-logs');
   },
 };
 

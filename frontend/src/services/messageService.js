@@ -1,83 +1,64 @@
-import apiClient, { isBackendUnavailable } from './apiClient';
+import apiClient, { USE_MOCK_API } from './apiClient';
 import { messageService as mockMessages } from './mockApi';
 
 export const messageService = {
   async getConversations() {
-    try {
-      return await apiClient.get('/conversations');
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        return await mockMessages.getConversations();
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      return await mockMessages.getConversations();
     }
+    return await apiClient.get('/conversations');
   },
 
   async getMessages(conversationId) {
-    try {
-      return await apiClient.get(`/conversations/${conversationId}/messages`);
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        const convs = await mockMessages.getConversations();
-        const conv = convs.find(c => c.id === conversationId || c.partner?.id === conversationId);
-        return conv ? conv.thread : [];
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      const convs = await mockMessages.getConversations();
+      const conv = convs.find((c) => c.id === conversationId || c.partner?.id === conversationId);
+      return conv ? conv.thread : [];
     }
+    return await apiClient.get(`/conversations/${conversationId}/messages`);
   },
 
   async sendMessage(conversationId, content, partnerInfo = null) {
-    try {
-      return await apiClient.post(`/conversations/${conversationId}/messages`, { content });
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        return await mockMessages.sendMessage(conversationId, content, partnerInfo);
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      return await mockMessages.sendMessage(conversationId, content, partnerInfo);
     }
+    return await apiClient.post(`/conversations/${conversationId}/messages`, { content });
   },
 
   async deleteMessage(conversationId, messageId) {
-    try {
-      return await apiClient.delete(`/conversations/${conversationId}/messages/${messageId}`);
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        return await mockMessages.deleteMessage(conversationId, messageId);
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      return await mockMessages.deleteMessage(conversationId, messageId);
     }
+    throw new Error('Deleting individual messages is not supported by the Spring backend (no ChatController endpoint).');
   },
 
   async deleteConversation(conversationId) {
-    try {
-      return await apiClient.delete(`/conversations/${conversationId}`);
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        return await mockMessages.deleteConversation(conversationId);
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      return await mockMessages.deleteConversation(conversationId);
     }
+    throw new Error('Deleting conversations is not supported by the Spring backend (no ChatController endpoint).');
   },
 
   async clearConversation(conversationId) {
-    try {
-      return await apiClient.post(`/conversations/${conversationId}/clear`);
-    } catch (err) {
-      if (isBackendUnavailable(err)) {
-        return await mockMessages.clearConversation(conversationId);
-      }
-      throw err;
+    if (USE_MOCK_API) {
+      return await mockMessages.clearConversation(conversationId);
     }
+    throw new Error('Clearing conversations is not supported by the Spring backend (no ChatController endpoint).');
   },
 
   async canMessagePartner(partnerId, partnerName = '') {
-    return await mockMessages.canMessagePartner(partnerId, partnerName);
+    if (USE_MOCK_API) {
+      return await mockMessages.canMessagePartner(partnerId, partnerName);
+    }
+    throw new Error('Checking partner chat eligibility is not supported by the Spring backend (no ChatController endpoint).');
   },
 
   async getEligibleChatPartners() {
-    return await mockMessages.getEligibleChatPartners();
+    if (USE_MOCK_API) {
+      return await mockMessages.getEligibleChatPartners();
+    }
+    throw new Error('Listing eligible chat partners is not supported by the Spring backend (no ChatController endpoint).');
   },
 };
 
 export default messageService;
-

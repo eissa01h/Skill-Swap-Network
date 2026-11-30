@@ -190,7 +190,7 @@ export function AuthProvider({ children }) {
     }
   };
 
-  // Admin role is strictly granted ONLY to eissa.ej05@gmailcom / eissa.ej05@gmail.com
+  // Admin role is strictly granted ONLY to the designated platform administrator email
   const isAdmin = Boolean(
     user &&
     isAdminEmail(user.email) &&

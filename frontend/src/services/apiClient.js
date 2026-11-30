@@ -1,6 +1,10 @@
 import { STORAGE_KEYS } from '../utils/constants';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+const BASE_URL = import.meta.env?.VITE_API_BASE_URL || '/api/v1';
+
+// Default true for local demo; set VITE_USE_MOCK_API=false to require the Spring Boot backend.
+export const USE_MOCK_API =
+  String(import.meta.env?.VITE_USE_MOCK_API ?? 'true').trim().toLowerCase() !== 'false';
 
 /**
  * Centralized API Client for Skill Swap Network

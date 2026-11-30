@@ -1,3 +1,4 @@
+import { isAdminEmail, determineUserRole } from '../config/supabaseClient.js';
 import {
   MOCK_CURRENT_USER,
   MOCK_ADMIN_USER,
@@ -10,7 +11,6 @@ import {
   MOCK_MESSAGES,
   MOCK_REVIEWS,
   MOCK_NOTIFICATIONS,
-  MOCK_ADMIN_STATS,
   MOCK_ADMIN_USERS,
   MOCK_ADMIN_REPORTS,
 } from '../utils/mockData.js';
@@ -32,6 +32,12 @@ const STORAGE_KEYS = {
   ADMIN_USERS: 'ssn_admin_users',
   ADMIN_REPORTS: 'ssn_admin_reports',
 };
+
+let idCounter = 0;
+function nextId(prefix) {
+  idCounter += 1;
+  return `${prefix}_${Date.now()}_${idCounter}`;
+}
 
 function getStored(key, fallback) {
   try {
@@ -63,33 +69,32 @@ export const authService = {
       throw new Error('Email and password are required.');
     }
     const clean = String(email).trim().toLowerCase();
-    const isAdmin = clean === 'eissa.ej05@gmailcom' || clean === 'eissa.ej05@gmail.com';
 
     const accounts = getStored(STORAGE_KEYS.ACCOUNTS, []);
     const found = accounts.find((a) => a.email === clean);
 
-    // If it's the designated platform administrator, grant admin session
-    if (isAdmin) {
-      const adminUser = {
-        ...MOCK_ADMIN_USER,
-        id: found?.id || 'usr_admin_1',
-        email: clean,
-        role: 'ROLE_ADMIN',
-        fullName: found?.fullName || 'Eissa (Admin)',
-        name: found?.fullName || 'Eissa (Admin)',
-        token: `admin_token_${Date.now()}`,
-      };
-      setStored(STORAGE_KEYS.USER, adminUser);
-      return adminUser;
-    }
-
-    // Regular users must have a created account
+    // All users (including the designated admin) must have a stored account and valid password
     if (!found) {
       throw new Error('No account found with these details. Please create an account first');
     }
 
-    if (found.password && found.password !== password) {
+    if (!found.password || found.password !== password) {
       throw new Error('Invalid login credentials. Please check your password.');
+    }
+
+    if (isAdminEmail(clean)) {
+      const adminUser = {
+        ...MOCK_ADMIN_USER,
+        ...found,
+        id: found.id,
+        email: clean,
+        role: 'ROLE_ADMIN',
+        fullName: found.fullName || 'Eissa (Admin)',
+        name: found.fullName || 'Eissa (Admin)',
+        token: `admin_token_${Date.now()}`,
+      };
+      setStored(STORAGE_KEYS.USER, adminUser);
+      return adminUser;
     }
 
     const user = {
@@ -107,14 +112,13 @@ export const authService = {
       throw new Error('Please fill in all required registration fields.');
     }
     const clean = String(formData.email).trim().toLowerCase();
-    const isAdmin = clean === 'eissa.ej05@gmailcom' || clean === 'eissa.ej05@gmail.com';
-    const role = isAdmin ? 'ROLE_ADMIN' : 'ROLE_USER';
+    const role = determineUserRole(clean);
 
     const accounts = getStored(STORAGE_KEYS.ACCOUNTS, []);
     const existingIndex = accounts.findIndex((a) => a.email === clean);
 
     const accountRecord = {
-      id: `usr_${Date.now()}`,
+      id: nextId('usr'),
       fullName: formData.fullName.trim(),
       email: clean,
       password: formData.password,
@@ -164,26 +168,18 @@ export const authService = {
       // Storage access safeguard
     }
 
-    // Synchronize reviews written by the current user
+    // Synchronize reviews written by the current user (matched strictly by authorId)
     try {
       const newAvatar = updated.avatarUrl || updated.avatar;
       const userName = updated.fullName || updated.name;
-      if (newAvatar) {
+      if (updated.id && (newAvatar || userName)) {
         const reviews = getStored(STORAGE_KEYS.REVIEWS, MOCK_REVIEWS);
-        const updatedReviews = reviews.map(r => {
-          const isUserReview = r.isSelf || (
-            userName && (
-              r.authorName?.toLowerCase() === userName.toLowerCase() ||
-              r.authorName?.toLowerCase() === userName.split(' ')[0].toLowerCase() ||
-              (updated.email && r.authorName?.toLowerCase() === updated.email.split('@')[0].toLowerCase())
-            )
-          );
-          if (isUserReview) {
+        const updatedReviews = reviews.map((r) => {
+          if (r.authorId && r.authorId === updated.id) {
             return {
               ...r,
-              authorAvatar: newAvatar,
+              authorAvatar: newAvatar || r.authorAvatar,
               authorName: userName || r.authorName,
-              isSelf: true,
             };
           }
           return r;
@@ -914,47 +910,87 @@ export const scheduleService = {
 // 7. Review & Feedback Service
 // -------------------------------------------------------------
 export const reviewService = {
-  async getReviews() {
+  async getReviews(partnerId) {
     const list = getStored(STORAGE_KEYS.REVIEWS, MOCK_REVIEWS);
     const currentUser = getStored(STORAGE_KEYS.USER, null);
+    const currentId = currentUser?.id;
     const currentName = currentUser?.fullName || currentUser?.name || '';
     const currentAvatar = currentUser?.avatarUrl || currentUser?.avatar || '';
 
-    return list.map(r => {
-      const isSelf = r.isSelf || (
-        currentName && (
-          r.authorName?.toLowerCase() === currentName.toLowerCase() ||
-          r.authorName?.toLowerCase() === currentName.split(' ')[0].toLowerCase() ||
-          (currentUser?.email && r.authorName?.toLowerCase() === currentUser.email.split('@')[0].toLowerCase())
-        )
-      );
-      if (isSelf && currentAvatar) {
+    const filtered = partnerId
+      ? list.filter((r) => r.partnerId === partnerId)
+      : list;
+
+    return filtered.map((r) => {
+      if (currentId && r.authorId && r.authorId === currentId) {
         return {
           ...r,
-          authorAvatar: currentAvatar,
+          authorAvatar: currentAvatar || r.authorAvatar,
           authorName: currentName || r.authorName,
-          isSelf: true,
         };
       }
       return r;
     });
   },
 
-  async submitReview({ partner, skill, rating, comment }) {
-    if (!comment.trim()) {
+  async submitReview({ partner, partnerId, exchangeId, skill, rating, comment }) {
+    if (!comment || !comment.trim()) {
       throw new Error('Please write a feedback comment.');
     }
+
+    const currentUser = getStored(STORAGE_KEYS.USER, MOCK_CURRENT_USER);
+    const authorId = currentUser?.id || MOCK_CURRENT_USER.id;
+    const exchanges = getStored(STORAGE_KEYS.EXCHANGES, MOCK_ACTIVE_EXCHANGES);
+
+    const targetPartnerId = typeof partner === 'object' ? partner?.id : partnerId;
+    const targetPartnerName = (typeof partner === 'object' ? partner?.name : partner)?.trim().toLowerCase();
+
+    // Find a COMPLETED exchange between the current user and the target partner
+    const completedExchange = exchanges.find((e) => {
+      if (e.status !== 'COMPLETED') return false;
+      if (exchangeId && e.id !== exchangeId) return false;
+
+      // If the exchange explicitly records a userId/initiatorId, require current user to be one of the two participants
+      const ownerId = e.userId || e.initiatorId;
+      if (ownerId && ownerId !== authorId && e.partner?.id !== authorId) {
+        return false;
+      }
+
+      const otherPartyId = ownerId && e.partner?.id === authorId ? ownerId : e.partner?.id;
+      const otherPartyName = e.partner?.name?.trim().toLowerCase();
+
+      if (targetPartnerId && otherPartyId === targetPartnerId) return true;
+      if (targetPartnerName && otherPartyName === targetPartnerName) return true;
+      return Boolean(exchangeId && !targetPartnerId && !targetPartnerName);
+    });
+
+    if (!completedExchange) {
+      throw new Error('You can only submit a review after completing a skill exchange with this partner.');
+    }
+
+    const resolvedExchangeId = completedExchange.id;
+    const ownerId = completedExchange.userId || completedExchange.initiatorId;
+    const resolvedPartnerId = targetPartnerId || (ownerId && completedExchange.partner?.id === authorId ? ownerId : completedExchange.partner?.id);
+
     const reviews = getStored(STORAGE_KEYS.REVIEWS, MOCK_REVIEWS);
-    const currentUser = getStored(STORAGE_KEYS.USER, null);
+    const duplicate = reviews.some(
+      (r) => r.authorId === authorId && r.exchangeId === resolvedExchangeId
+    );
+    if (duplicate) {
+      throw new Error('You have already submitted a review for this completed exchange.');
+    }
+
     const authorName = currentUser?.fullName || currentUser?.name || 'Skill Swap Member';
     const authorAvatar = currentUser?.avatarUrl || currentUser?.avatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80';
 
     const newReview = {
-      id: `rev_${Date.now()}`,
+      id: nextId('rev'),
+      authorId,
+      partnerId: resolvedPartnerId,
+      exchangeId: resolvedExchangeId,
       authorName,
       authorAvatar,
-      isSelf: true,
-      skillTaught: skill || 'Conversational Spanish',
+      skillTaught: skill || completedExchange.skillYouLearn || 'Conversational Spanish',
       rating: Number(rating) || 5,
       date: 'Today',
       comment: comment.trim(),
@@ -970,7 +1006,35 @@ export const reviewService = {
 // -------------------------------------------------------------
 export const adminService = {
   async getStats() {
-    return MOCK_ADMIN_STATS;
+    const users = getStored(STORAGE_KEYS.ADMIN_USERS, MOCK_ADMIN_USERS);
+    const exchanges = getStored(STORAGE_KEYS.EXCHANGES, MOCK_ACTIVE_EXCHANGES);
+    const reports = getStored(STORAGE_KEYS.ADMIN_REPORTS, MOCK_ADMIN_REPORTS);
+    const reviews = getStored(STORAGE_KEYS.REVIEWS, MOCK_REVIEWS);
+
+    const totalUsers = users.length;
+    const blockedUsers = users.filter((u) => u.status === 'BLOCKED').length;
+    const activeSwapsThisMonth = exchanges.filter((e) => e.status === 'ACTIVE').length;
+    const completedSwapsTotal = exchanges.filter((e) => e.status === 'COMPLETED').length;
+    const pendingReports = reports.filter((r) => r.status === 'PENDING').length;
+    const resolvedReports = reports.filter((r) => r.status === 'RESOLVED').length;
+    const disputeResolutionRate = reports.length > 0
+      ? `${((resolvedReports / reports.length) * 100).toFixed(1)}%`
+      : '100.0%';
+    const averageRating = reviews.length > 0
+      ? Number(
+          (reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / reviews.length).toFixed(2)
+        )
+      : 0;
+
+    return {
+      totalUsers,
+      activeSwapsThisMonth,
+      completedSwapsTotal,
+      pendingReports,
+      disputeResolutionRate,
+      blockedUsers,
+      averageRating,
+    };
   },
 
   async getUsers(search = '') {

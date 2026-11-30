@@ -1,29 +1,32 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Designated administrator email (supports with or without dot before com)
-export const ADMIN_EMAILS = ['eissa.ej05@gmailcom', 'eissa.ej05@gmail.com'];
+// Designated administrator email
+export const ADMIN_EMAIL = 'eissa.ej05@gmail.com';
+export const ADMIN_EMAILS = [ADMIN_EMAIL];
 
 export function isAdminEmail(email) {
   if (!email) return false;
   const clean = String(email).trim().toLowerCase();
-  return ADMIN_EMAILS.some((admin) => admin.toLowerCase() === clean);
+  return clean === ADMIN_EMAIL.toLowerCase();
 }
 
 export function determineUserRole(email) {
   return isAdminEmail(email) ? 'ROLE_ADMIN' : 'ROLE_USER';
 }
 
+const env = import.meta.env || {};
+
 const supabaseUrl = (
-  import.meta.env.VITE_SUPABASE_URL ||
-  import.meta.env.NEXT_PUBLIC_SUPABASE_URL ||
-  import.meta.env.REACT_APP_SUPABASE_URL ||
+  env.VITE_SUPABASE_URL ||
+  env.NEXT_PUBLIC_SUPABASE_URL ||
+  env.REACT_APP_SUPABASE_URL ||
   ''
 ).trim();
 
 const supabaseAnonKey = (
-  import.meta.env.VITE_SUPABASE_ANON_KEY ||
-  import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-  import.meta.env.REACT_APP_SUPABASE_ANON_KEY ||
+  env.VITE_SUPABASE_ANON_KEY ||
+  env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  env.REACT_APP_SUPABASE_ANON_KEY ||
   ''
 ).trim();
 
@@ -37,13 +40,13 @@ export const isSupabaseConfigured = Boolean(
 
 export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true,
-        storage: typeof window !== 'undefined' ? window.localStorage : undefined,
-      },
-    })
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      storage: typeof window !== 'undefined' ? window.localStorage : undefined,
+    },
+  })
   : null;
 
 if (!isSupabaseConfigured) {

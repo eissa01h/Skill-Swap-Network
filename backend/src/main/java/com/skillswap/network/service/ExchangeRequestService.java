@@ -128,7 +128,7 @@ public class ExchangeRequestService {
                 req.getRequestedSkill(),
                 4
         );
-        exchange = exchangeRepository.save(exchange);
+        final Exchange savedExchange = exchangeRepository.save(exchange);
 
         // Ensure direct messaging channel exists
         User u1 = req.getSender();
@@ -137,7 +137,7 @@ public class ExchangeRequestService {
         UUID secondId = firstId.equals(u1.getId()) ? u2.getId() : u1.getId();
 
         conversationRepository.findByUserOneIdAndUserTwoId(firstId, secondId)
-                .orElseGet(() -> conversationRepository.save(new Conversation(u1, u2, exchange)));
+                .orElseGet(() -> conversationRepository.save(new Conversation(u1, u2, savedExchange)));
 
         // Notify sender
         Notification notification = new Notification(
@@ -146,7 +146,7 @@ public class ExchangeRequestService {
                 "Skill Swap Accepted! 🎉",
                 recipient.getEmail() + " accepted your exchange proposal for " + req.getOfferedSkill().getName(),
                 "EXCHANGE",
-                exchange.getId()
+                savedExchange.getId()
         );
         notificationRepository.save(notification);
 

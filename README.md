@@ -1,7 +1,7 @@
 # 🔄 Skill Swap Network
 
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)]()
-[![Tests](https://img.shields.io/badge/tests-36%2F36%20passing-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/tests-42%2F42%20passing-brightgreen.svg)]()
 [![Java](https://img.shields.io/badge/Java-17+-orange.svg)]()
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-brightgreen.svg)]()
 [![React](https://img.shields.io/badge/React-18.3-blue.svg)]()
@@ -21,7 +21,7 @@
 - **Strict Non-Monetary Policy (NFR-07):** Zero currencies, subscriptions, credits, or transaction fees. Pure bilateral skill barter.
 - **Two-Way Reciprocal Barter Matching:** Prioritizes mutual barter pairs ($A \text{ teaches } B \land B \text{ teaches } A$) with compatibility percentages and transparent reasoning.
 - **Production Authentication (Supabase / Spring Boot):** Real email and password registration and login with session persistence. Every new registrant is a **Member** by default.
-- **Exclusive Administrator Governance:** Platform administration and moderation portals are strictly protected for the designated administrator (`eissa.ej05@gmailcom`), enforced by double-layer UI route guards and backend security rules.
+- **Exclusive Administrator Governance:** Platform administration and moderation portals are strictly protected for the designated administrator (`eissa.ej05@gmail.com`), enforced by double-layer UI route guards and backend security rules.
 - **Comprehensive Security:** BCrypt password hashing, stateless JWT with blacklist logout, sliding-window rate limiting on login/registration, and strict public profile data stripping.
 - **100% Free-Tier Cloud Deployment:** Zero paid APIs or subscriptions (Cloudflare Pages + Render + Supabase).
 
@@ -121,17 +121,31 @@ npm run dev
 Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ### 3. Run Backend (Optional — Frontend features built-in fallback for instant offline preview)
+Requires a running PostgreSQL database and environment variables (`DB_PASSWORD`, and `JWT_SECRET` of at least 32 bytes; see `.env.example` or `backend/.env.example`):
 ```bash
 cd ../backend
+# macOS / Linux
 ./mvnw spring-boot:run
+# Windows PowerShell
+.\mvnw.cmd spring-boot:run
 ```
 Backend runs on `http://localhost:8080/api/v1`. API documentation is available at `http://localhost:8080/swagger-ui.html`.
 
 ### 4. Execute Automated Test Suites
-```bash
-node --test test/*.test.js
-```
-Executes all 37 functional, user story, non-functional, and edge-case test suites (100% pass rate).
+
+- **Frontend Mock Layer Tests (Node.js):**
+  ```bash
+  node --test test/*.test.js
+  ```
+  Executes all 42 tests against `frontend/src/services/mockApi.js` (functional requirements, user stories, non-functional requirements, and edge cases).
+
+- **Spring Boot Backend Tests (JUnit 5, Mockito & MockMvc):**
+  ```bash
+  cd backend
+  ./mvnw test      # macOS / Linux
+  .\mvnw.cmd test  # Windows PowerShell
+  ```
+  Executes all 33 tests covering Spring Security (`AuthAndAdminMockMvcTest`), service business rules, role-based authorization, rate limiting, and access control.
 
 ---
 
@@ -147,20 +161,20 @@ Executes all 37 functional, user story, non-functional, and edge-case test suite
 
 ## 📚 Complete Project Documentation
 
-All design, architectural, testing, and deployment documents are maintained in the [`docs/`](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/) directory:
+All design, architectural, testing, and deployment documents are maintained in the [`docs/`](docs/) directory:
 
-1. [Architecture & SRS Mapping](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/architecture.md)
-2. [Database Design & ER Diagrams](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/database-design.md)
-3. [REST API Documentation](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/api-documentation.md)
-4. [Security & Privacy Guide](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/security.md)
-5. [Test Cases Specification](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/test-cases.md)
-6. [Test Execution Results](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/test-results.md)
-7. [Requirements Traceability Matrix (RTM)](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/requirements-traceability-matrix.md)
-8. [Final QA Report](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/qa-report.md)
-9. [Free-Tier Deployment Guide](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/deployment-guide.md)
-10. [Local Development & Setup Guide](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/setup-guide.md)
-11. [Final Project Handover Document](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/handover.md)
-12. [Development Progress Log](file:///c:/Users/AIRIN/OneDrive/Desktop/SE%20PRO/docs/progress.md)
+1. [Architecture & SRS Mapping](docs/architecture.md)
+2. [Database Design & ER Diagrams](docs/database-design.md)
+3. [REST API Documentation](docs/api-documentation.md)
+4. [Security & Privacy Guide](docs/security.md)
+5. [Test Cases Specification](docs/test-cases.md)
+6. [Test Execution Results](docs/test-results.md)
+7. [Requirements Traceability Matrix (RTM)](docs/requirements-traceability-matrix.md)
+8. [Final QA Report](docs/qa-report.md)
+9. [Free-Tier Deployment Guide](docs/deployment-guide.md)
+10. [Local Development & Setup Guide](docs/setup-guide.md)
+11. [Final Project Handover Document](docs/handover.md)
+12. [Development Progress Log](docs/progress.md)
 
 ---
 
